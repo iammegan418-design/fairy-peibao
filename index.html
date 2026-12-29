@@ -103,7 +103,7 @@ const OFFER=`🤍 新年限定組合
 
 📅 12/31（四）12:00～1/18（一）23:59
 想要頭髮組傳「頭髮」，身體組傳「身體」給我`;
-const stage=n=>n<=TEASE?'鋪陳期':n==TEASE+1?'開賣日':n>=19?'倒數期':'活動期';
+const stage=n=>n<=TEASE?'暖身日（選做）':n==TEASE+1?'開賣日':n>=19?'倒數期':'活動期';
 const LEAK=/2,?900|2,?200|優惠|活動|特價|開賣|檔期|買.{0,4}送|組合價|31 ?號|12\/31|即將公布|準備要/;
 const PN={fa:'法樂蓬',bai:'小白瓶',both:'法樂蓬＋小白瓶'};
 const STEP=['限動①・生活情境','限動②・真實感受','限動③・互動或分享'];
@@ -175,7 +175,7 @@ function groupTexts(c,code,url,day){
 不用很會拍、不用很會寫，每天跟著一個主題做就好。
 
 📅 陪跑時間：${s}～${e}
-🌱 12/29～12/30 鋪陳，先不能公開活動
+🌱 12/29～12/30 暖身，沒發也沒關係，文案都留在課表裡
 🛍 12/31（四）中午 12:00 開賣
 🏁 1/18（一）23:59 收單
 📱 每天要做的事：
@@ -212,7 +212,7 @@ function groupTexts(c,code,url,day){
 買 小白瓶 2 瓶（100ml）
 送 護手霜 1 條（50ml）
 
-🌱 12/29～12/30 先鋪陳
+🌱 12/29～12/30 暖身（選做，沒發也沒關係）
 只聊困擾、聊生活、收投票，把有回應的人記下來
 12/31 中午 12:00 第一批就私訊她們
 
@@ -241,9 +241,10 @@ IG：@mei_daily
 3. 想一件最近發生的生活小事，明天會用到
 
 明天的主題：${DAYS[0].t}
-先交朋友，12/31 再開賣 🤍`],
+先交朋友，12/31 再開賣。前兩天是暖身，沒發也沒關係 🤍`],
  [`每日早安（Day ${n}）`,'每天早上發，內容會跟著天數換',`☀️ ${c.start?dl(addD(c.start,n-1)):''} Day ${n}｜${stage(n)}
 ${D.t}
+${n<=TEASE?'\n🌱 今天是暖身日，想發就發，沒發也沒關係':''}
 
 📸 拍攝情境：${D.scene}
 ✍️ 今日任務：${D.task}
@@ -251,7 +252,7 @@ ${D.t}
 ⚠️ 小提醒：${D.no}${n<=TEASE?'\n🔒 12/31 中午 12:00 前，不能公開活動和價格':''}
 
 完整文案和拍法在陪跑班裡 👉 ${url}
-發完記得交作業，皇家等妳 🤍`],
+${n<=TEASE?'有發的可以交作業，一樣點亮 ⭐':'發完記得交作業，皇家等妳 🤍'}`],
  ['每日晚上收作業','晚上九點左右發',`🌙 今天的限動發了嗎？
 
 發了的夥伴：到陪跑班交作業、填打卡表，皇家才看得到
@@ -524,12 +525,12 @@ const stories=(d,n)=>`<div class="stories" tabindex="0" aria-label="三則限動
 const tag=p=>`<span class="tag ${p}">${PN[p]}</span>`;
 
 
-const offer=n=>n<=TEASE?'<p class="lock"><b>今天還不能說有活動</b>12/31（四）中午 12:00 前，不能曝光活動、價格、贈品，也不能預告、暗示優惠或提前收單。</p>':`<details class="offer" ${n==TEASE+1||n==DAYS.length?'open':''}><summary>完整活動資訊${n==TEASE+1?'（中午 12:00 後才能發）':'（有人問再給就好）'}</summary><pre>${esc(OFFER)}</pre><button class="btn line" data-a="copyoffer">複製活動資訊</button></details>`;
+const offer=n=>n<=TEASE?(early()?'':'<p class="lock"><b>暖身文案，現在一樣能用</b>聊生活、聊困擾，不用提活動。哪天不知道發什麼，就拿這三則來發。</p>')||'<p class="lock"><b>今天還不能說有活動</b>12/31（四）中午 12:00 前，不能曝光活動、價格、贈品，也不能預告、暗示優惠或提前收單。</p>':`<details class="offer" ${n==TEASE+1||n==DAYS.length?'open':''}><summary>完整活動資訊${n==TEASE+1?'（中午 12:00 後才能發）':'（有人問再給就好）'}</summary><pre>${esc(OFFER)}</pre><button class="btn line" data-a="copyoffer">複製活動資訊</button></details>`;
 const early=()=>LIVE?Date.now()<Date.parse(LAUNCH):today()<'2026-12-31';
 function lesson(n,mine){
  const d=DAYS[n-1],ed=mine&&sub(B.me.id,n)?.status!='ok';
  return `<section class="lesson"><p class="over">${B?.class.start?dl(addD(B.class.start,n-1)):''} Day ${n}・${stage(n)} ${tag(d.p)}</p><h1>${esc(d.t)}</h1><dl class="scene"><dt>拍攝情境</dt><dd>${esc(d.scene)}</dd><dt>今日任務</dt><dd>${esc(d.task)}</dd></dl>
- ${stories(d,n)}
+ ${n<=TEASE?'<p class="lock"><b>暖身日，沒發也沒關係</b>這兩天是選做，不發不算缺席，也不會中斷連續天數。文案和拍法都留著，想發隨時可以發，交了一樣點亮星星。</p>':''}${stories(d,n)}
  <div class="btns"><button class="btn" data-a="copycap" data-n="${n}">一鍵複製今日全部文案</button>${ed?`<button class="btn line" data-a="edit3" data-n="${n}">編輯成自己的口吻</button>`:''}</div>
  <p class="hint">這是參考情境，要符合妳真的發生過的事才能用。沒有的經驗、回饋、訂單，不要編。</p>
  ${offer(n)}<p class="avoid"><b>今天提醒</b>${esc(d.no)}</p></section>${ed?writer(n):''}${mine?homework(n):''}`;
@@ -566,12 +567,12 @@ function homework(n){
  <details><summary>送出前，快速檢查五件事</summary><ul>${FIVE.map(x=>`<li>${x}</li>`).join('')}</ul></details>${s?'':repForm(draftRep(n))}
  <button class="btn full" data-a="submit" data-n="${n}">${s?'重新送出給皇家':'完成今日打卡'}</button></section>`;
 }
-const dots=(p,big)=>`<div class="dots">${DAYS.map((_,i)=>{const s=sub(p,i+1),k=s?s.status:i+1<=dayNow()?'miss':'';return `<i class="${k}" title="Day ${i+1} ${s?ST[s.status]:''}">${s?(s.status=='ok'?'💫':'⭐'):i+1}</i>`}).join('')}</div>`;
-const legend='<p class="legend"><span>⭐ 已打卡</span><span>💫 皇家通過</span><span><i class="back"></i>請調整</span><span><i class="miss"></i>還沒打卡</span></p>';
+const dots=(p,big)=>`<div class="dots">${DAYS.map((_,i)=>{const s=sub(p,i+1),k=s?s.status:i+1<=dayNow()&&i+1>TEASE?'miss':'';return `<i class="${k}" title="Day ${i+1} ${s?ST[s.status]:''}">${s?(s.status=='ok'?'💫':'⭐'):i+1}</i>`}).join('')}</div>`;
+const legend='<p class="legend"><span>⭐ 已打卡</span><span>💫 皇家通過</span><span><i class="back"></i>請調整</span><span><i class="miss"></i>還沒打卡</span><span>Day 1、2 是暖身日，不算缺</span></p>';
 /* 打卡紀錄：交作業就算一天；連續＝到今天（或昨天）為止沒有中斷 */
-const stat=p=>{const S=new Set(B.subs.filter(s=>s.person==p).map(s=>s.day));let d=Math.min(dayNow(),DAYS.length),k=0;if(!S.has(d))d--;while(S.has(d)){k++;d--}return{n:S.size,k,ok:B.subs.filter(s=>s.person==p&&s.status=='ok').length}};
+const stat=p=>{const S=new Set(B.subs.filter(s=>s.person==p).map(s=>s.day));let d=Math.min(dayNow(),DAYS.length),k=0;if(!S.has(d))d--;/* 暖身日沒交不會中斷 */for(;d>0;d--){if(S.has(d))k++;else if(d>TEASE)break}return{n:S.size,k,full:DAYS.every((_,i)=>i<TEASE||S.has(i+1)),ok:B.subs.filter(s=>s.person==p&&s.status=='ok').length}};
 const record=p=>{const t=stat(p);return `<div class="rec"><div><b>${t.n}</b><span>已打卡天數</span></div><div><b>${t.k}</b><span>連續天數</span></div><div><b>${t.ok}</b><span>💫 皇家通過</span></div></div>`};
-function party(n){const t=stat(B.me.id),m=MILE[t.n],c=(sub(B.me.id,n)?.report?.c||[]).filter(Boolean).length;$('#party').innerHTML=`<div class="pbox" role="dialog" aria-modal="true" aria-label="打卡完成"><div class="plus">+1 ⭐</div><h2>${m||`Day ${n} 完成`}</h2><p class="big">已打卡 ${t.n} 天${t.k>1?`，連續 ${t.k} 天`:''}</p><p>${c==6?'六項任務全部完成！':`今天完成 ${c}／6 項`}</p><p>${CHEER[n-1]}</p><p class="stars">${'⭐'.repeat(t.n)}</p><button class="btn full" data-a="brag" data-n="${n}">複製打卡訊息，貼到群組</button><button class="btn line full" data-a="closeparty">繼續</button></div>`;$('#party').hidden=false;$('#party .btn').focus()}
+function party(n){const t=stat(B.me.id),m=t.full&&n>TEASE?MILE[21]:t.n<19?MILE[t.n]:'',c=(sub(B.me.id,n)?.report?.c||[]).filter(Boolean).length;$('#party').innerHTML=`<div class="pbox" role="dialog" aria-modal="true" aria-label="打卡完成"><div class="plus">+1 ⭐</div><h2>${m||`Day ${n} 完成`}</h2><p class="big">已打卡 ${t.n} 天${t.k>1?`，連續 ${t.k} 天`:''}</p><p>${c==6?'六項任務全部完成！':`今天完成 ${c}／6 項`}</p><p>${CHEER[n-1]}</p><p class="stars">${'⭐'.repeat(t.n)}</p><button class="btn full" data-a="brag" data-n="${n}">複製打卡訊息，貼到群組</button><button class="btn line full" data-a="closeparty">繼續</button></div>`;$('#party').hidden=false;$('#party .btn').focus()}
 
 let TS=null,tg='全部',topen=null;
 const th=()=>{if(!TS){try{TS=JSON.parse(store.get('threads')||'{}')}catch(e){TS={}}}return TS},thSave=()=>store.set('threads',JSON.stringify(TS)),thText=i=>th()[i]?.t??THREADS[i].x;
@@ -596,7 +597,7 @@ const V={
   return (back.length?`<button class="notice" data-a="go" data-v="day" data-n="${back[0].day}">Day ${back[0].day} 皇家請妳調整一下，點這裡看建議</button>`:'')+`<button class="mini" data-a="go" data-v="days"><b>${esc(B.me.name)}，已打卡 ${stat(B.me.id).n} 天</b><span>${'⭐'.repeat(stat(B.me.id).n)||'今天點亮第一顆星'}</span></button>`+lesson(n,true)},
  day(){return `<button class="back" data-a="go" data-v="${B.me.role=='partner'?'days':'book'}">回到清單</button>`+lesson(arg,B.me.role=='partner')},
  days(){const me=B.me.id,t=stat(me);
-  return `<section class="lesson"><h1>${t.n==DAYS.length?'全勤達成 💫':`我的打卡紀錄`}</h1>${record(me)}${dots(me,1)}${legend}${totals(B.subs,'我的累計成果')}</section>`+V.book()},
+  return `<section class="lesson"><h1>${t.full?'全勤達成 💫':`我的打卡紀錄`}</h1>${record(me)}${dots(me,1)}${legend}${totals(B.subs,'我的累計成果')}</section>`+V.book()},
  book(){return `${B.me.role=='partner'?'':'<button class="mini" data-a="go" data-v="threads"><b>法樂蓬限動靈感</b><span>15 篇，不知道發什麼就看這裡</span></button>'}<section class="lesson">${B.me.role=='partner'?'':'<h1>${DAYS.length} 天教材</h1><p class="lead">夥伴每天看到的主題、文案和拍攝情境。</p>'}<div class="list">${DAYS.map((d,i)=>{const s=B.me.role=='partner'&&sub(B.me.id,i+1);return `<button data-a="go" data-v="day" data-n="${i+1}"><b class="num ${d.p}">${i+1}</b><span><strong>${esc(d.t)}</strong><small>${PN[d.p]}${B.class.start?'・'+dl(addD(B.class.start,i))+'・'+stage(i+1):''}</small></span>${s?`<em class="${s.status}">${ST[s.status]}</em>`:''}</button>`}).join('')}</div></section>`},
  me(){const m=B.me;return `<section class="lesson"><h1>${esc(m.name)}</h1><dl class="info"><dt>IG</dt><dd>@${esc(m.ig)}</dd><dt>我的皇家</dt><dd>${esc(royalN(m.royal))}</dd><dt>我的上家</dt><dd>${esc(m.upline||royalN(m.royal))}</dd><dt>關係</dt><dd>${m.upline?'隔代':'直屬'}</dd></dl>${record(m.id)}<p class="hint">上家或皇家選錯了，請找巧穎幫妳換。</p><button class="btn line" data-a="logout">登出</button></section>`},
  review(){const q=B.subs.filter(s=>s.status=='wait'),done=B.subs.filter(s=>s.status!='wait').slice().reverse().slice(0,20);
@@ -674,7 +675,7 @@ document.addEventListener('click',e=>{
  copycap(){copy(capText(DAYS[n-1]))},copyai(){copy(aiPrompt(DAYS[n-1],0,+n,story(+n)))},copyreels(){copy(aiPrompt(DAYS[n-1],1,+n,story(+n)))},copyone(){copy(capOne(DAYS[n-1],+b.dataset.i))},copymine(){copy(joinE(+n))},
  edit3(){const w=story(+n);if(!w.e.some(Boolean)){w.e=DAYS[n-1].f.map((_,i)=>capOne(DAYS[n-1],i));keep(+n)}draw();$('#e0').scrollIntoView({block:'center'});$('#e0').focus({preventScroll:true})},copyoffer(){if(early())toast('12/31 中午 12:00 後才能公開');else copy(OFFER)},copytxt(){copy(groupTexts(B.class,B.code,siteUrl(),dayNow())[n][2])},
  daily(){const d=Math.min(dayNow(),DAYS.length),L=B.people.filter(p=>filt=='all'||(filt=='1'?!p.upline:filt=='2'?!!p.upline:p.royal==filt)),S=B.subs.filter(s=>L.some(p=>p.id==s.person)),T=S.filter(s=>s.day==d);copy(`🧚‍♀️ 仙女陪跑班戰報\n${dl(addD(B.class.start,d-1))} Day ${d}\n\n今天打卡 ${T.length} 位 ⭐\n${numText(sums(T))}\n\n【目前累計】\n${numText(sums(S))}\n\n謝謝今天有出現的每一位 🤍`)},
- nudge(){const p=B.people.find(x=>x.id==n),d=Math.min(dayNow(),DAYS.length),k=B.subs.filter(s=>s.person==n).length,bk=B.subs.find(s=>s.person==n&&s.status=='back');copy(bk?`${p.name}～Day ${bk.day} 的作業我看過了，有一個小地方想請妳調整，建議寫在陪跑班裡。改完再送一次就好，妳已經很棒了 🤍`:k>=d?`${p.name}～妳每天都有交，我都有看到，謝謝妳這麼認真！今天也繼續 🤍`:`${p.name}～這幾天還好嗎？是不是比較忙？陪跑班先挑一天補就好，不用一次補完。卡在不知道拍什麼，直接跟我說，我陪妳想 🤍`)},
+ nudge(){const p=B.people.find(x=>x.id==n),d=Math.min(dayNow(),DAYS.length),k=B.subs.filter(s=>s.person==n&&s.day>TEASE).length+Math.min(d,TEASE),bk=B.subs.find(s=>s.person==n&&s.status=='back');copy(bk?`${p.name}～Day ${bk.day} 的作業我看過了，有一個小地方想請妳調整，建議寫在陪跑班裡。改完再送一次就好，妳已經很棒了 🤍`:d<=TEASE?`${p.name}～這兩天是暖身，沒發也沒關係 🤍 可以先打開陪跑班看看文案，有靈感就發一則，12/31 我們正式開始！`:k>=d?`${p.name}～妳每天都有交，我都有看到，謝謝妳這麼認真！今天也繼續 🤍`:`${p.name}～這幾天還好嗎？是不是比較忙？陪跑班先挑一天補就好，不用一次補完。卡在不知道拍什麼，直接跟我說，我陪妳想 🤍`)},
  chip(){const t=$('#fb');t.value=(t.value?t.value.trimEnd()+'\n':'')+b.textContent;t.focus()},
  rmimg(){imgs.splice(n,1);thumbs()},
  submit(){run(b,async()=>{const lk=links(val('lnk')).join('\n');if(val('lnk')&&!lk)return toast('限動連結要是 https 開頭的網址');if(lk.length>400)return toast('連結太長了，請只留限動的連結');const note=joinE(+n);if(!note&&!imgs.length)return toast('先寫好三則文案，或放一張截圖');const r=await api('submit',{day:+n,note,link:lk,images:imgs,report:readRep(),story:{d:FEEL.map((_,i)=>story(+n).d[i]||''),e:[0,1,2].map(i=>story(+n).e[i]||'')}});if(r.error)return toast(r.error);store.set('st'+n,null);store.set('rep'+n,null);store.set('lk'+n,null);MINE[n]={images:imgs.slice(),link:lk,story:{d:story(+n).d.slice(),e:story(+n).e.slice()}};delete W[n];imgs=[];const isNew=!sub(B.me.id,+n);await load(view,false);if(isNew)party(+n);else toast('已重新送給皇家')})},
